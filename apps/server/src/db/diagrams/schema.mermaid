@@ -1,18 +1,17 @@
 erDiagram
     USER ||--o{ SESSION : has
     USER ||--o{ ACCOUNT : has
-    USER ||--o{ DRIVER : is
-    USER ||--o{ BOOKING : makes
-    USER ||--o{ REVIEW : gives
-    USER ||--o{ REVIEW : receives
+    USER ||--o{ TRIP_TEMPLATE : "creates (driver)"
+    USER ||--o{ RIDE_RESERVATION : "books (rider)"
+    USER ||--o{ TRIP_SUBSCRIPTION : "subscribes (rider)"
 
-    DRIVER ||--o{ VEHICLE : owns
-    DRIVER ||--o{ TRIP : offers
-    DRIVER ||--o{ REVIEW : receives
+    TRIP_TEMPLATE ||--o{ TRIP_INSTANCE : "spawns"
+    TRIP_TEMPLATE ||--o{ TRIP_SUBSCRIPTION : "has recurring riders"
 
-    VEHICLE ||--o{ TRIP : uses
+    TRIP_INSTANCE ||--o{ RIDE_RESERVATION : "contains"
+    TRIP_INSTANCE ||--o{ INSTANCE_ROUTE : "has"
 
-    TRIP ||--o{ BOOKING : has
+    TRIP_SUBSCRIPTION ||--o{ RIDE_RESERVATION : "generates"
 
     USER {
         string id PK
@@ -51,96 +50,51 @@ erDiagram
         timestamp created_at
         timestamp updated_at
     }
-
-    VERIFICATION {
-        string id PK
-        string identifier
-        string value
-        timestamp expires_at
-        timestamp created_at
-        timestamp updated_at
+    
+    TRIP_TEMPLATE {
+        int template_id PK
+        int driver_id FK
+        time start_time_local
+        text timezone
+        text recurrence_rule
+        int seats_total
     }
 
-    DRIVER {
-        string id PK
-        string user_id FK
-        string license_number UK
-        string license_state
-        integer driving_experience_years
-        decimal rating
-        integer total_trips
-        boolean background_check_passed
-        timestamp license_expiry
-        timestamp created_at
-        timestamp updated_at
+    TRIP_INSTANCE {
+        int instance_id PK
+        int template_id FK
+        timestamptz start_datetime
+        int seats_total
+        int seats_available
+        text base_polyline
     }
 
-    VEHICLE {
-        string id PK
-        string driver_id FK
-        string make
-        string model
-        integer year
-        string color
-        string license_plate
-        integer capacity
-        string vehicle_type "sedan|suv|van|truck"
-        boolean is_active
-        timestamp created_at
-        timestamp updated_at
+    RIDE_RESERVATION {
+        int reservation_id PK
+        int instance_id FK
+        int rider_id FK
+        double pickup_lat
+        double pickup_lng
+        double dropoff_lat
+        double dropoff_lng
+        varchar status
     }
 
-    TRIP {
-        string id PK
-        string driver_id FK
-        string vehicle_id FK
-        string start_location_id FK
-        string end_location_id FK
-        timestamp departure_time
-        timestamp estimated_arrival_time
-        decimal price_per_seat
-        integer available_seats
-        integer total_seats
-        string status "scheduled|in_progress|completed|cancelled"
-        string trip_type "one_way|round_trip"
-        text description
-        decimal distance_miles
-        timestamp created_at
-        timestamp updated_at
+    TRIP_SUBSCRIPTION {
+        int subscription_id PK
+        int template_id FK
+        int rider_id FK
+        double pickup_lat
+        double pickup_lng
+        double dropoff_lat
+        double dropoff_lng
+        varchar status
     }
 
-    BOOKING {
-        string id PK
-        string trip_id FK
-        string passenger_id FK
-        integer seats_booked
-        decimal total_amount
-        string status "confirmed|cancelled|completed"
-        timestamp booking_time
-        timestamp created_at
-        timestamp updated_at
-    }
-
-    LOCATION {
-        string id PK
-        string name
-        string address
-        string city
-        string state
-        string zip_code
-        decimal latitude
-        decimal longitude
-        timestamp created_at
-        timestamp updated_at
-    }
-
-    REVIEW {
-        string id PK
-        string reviewer_id FK
-        string reviewee_id FK
-        string booking_id FK
-        integer rating "1-5"
-        text comment
-        timestamp created_at
-        timestamp updated_at
+    INSTANCE_ROUTE {
+        int route_id PK
+        int instance_id FK
+        text google_polyline
+        text google_url
+        jsonb stop_order
     }
