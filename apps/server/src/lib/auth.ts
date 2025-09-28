@@ -1,10 +1,10 @@
-import { betterAuth, type BetterAuthOptions } from "better-auth";
+// import { checkout, polar, portal } from "@polar-sh/better-auth";
+import { type BetterAuthOptions, betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { polar, checkout, portal } from "@polar-sh/better-auth";
-import { polarClient } from "./payments";
+import { env } from "cloudflare:workers";
 import { db } from "../db";
 import * as schema from "../db/schema/auth";
-import { env } from "cloudflare:workers";
+// import { polarClient } from "./payments";
 
 export const auth = betterAuth<BetterAuthOptions>({
 	database: drizzleAdapter(db, {
@@ -38,24 +38,24 @@ export const auth = betterAuth<BetterAuthOptions>({
 		//   domain: "<your-workers-subdomain>",
 		// },
 	},
-	plugins: [
-		polar({
-			client: polarClient,
-			createCustomerOnSignUp: true,
-			enableCustomerPortal: true,
-			use: [
-				checkout({
-					products: [
-						{
-							productId: "your-product-id",
-							slug: "pro",
-						},
-					],
-					successUrl: env.POLAR_SUCCESS_URL,
-					authenticatedUsersOnly: true,
-				}),
-				portal(),
-			],
-		}),
-	],
+	// plugins: [
+	// 	polar({
+	// 		client: polarClient,
+	// 		createCustomerOnSignUp: true,
+	// 		enableCustomerPortal: true,
+	// 		use: [
+	// 			checkout({
+	// 				products: [
+	// 					{
+	// 						productId: "your-product-id",
+	// 						slug: "pro",
+	// 					},
+	// 				],
+	// 				successUrl: env.POLAR_SUCCESS_URL,
+	// 				authenticatedUsersOnly: true,
+	// 			}),
+	// 			portal(),
+	// 		],
+	// 	}),
+	// ],
 });
