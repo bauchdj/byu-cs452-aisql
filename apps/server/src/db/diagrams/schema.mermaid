@@ -1,0 +1,146 @@
+erDiagram
+    USER ||--o{ SESSION : has
+    USER ||--o{ ACCOUNT : has
+    USER ||--o{ DRIVER : is
+    USER ||--o{ BOOKING : makes
+    USER ||--o{ REVIEW : gives
+    USER ||--o{ REVIEW : receives
+
+    DRIVER ||--o{ VEHICLE : owns
+    DRIVER ||--o{ TRIP : offers
+    DRIVER ||--o{ REVIEW : receives
+
+    VEHICLE ||--o{ TRIP : uses
+
+    TRIP ||--o{ BOOKING : has
+
+    USER {
+        string id PK
+        string name
+        string email UK
+        string phone_number UK
+        boolean email_verified
+        string image
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    SESSION {
+        string id PK
+        timestamp expires_at
+        string token UK
+        timestamp created_at
+        timestamp updated_at
+        string ip_address
+        string user_agent
+        string user_id FK
+    }
+
+    ACCOUNT {
+        string id PK
+        string account_id
+        string provider_id
+        string user_id FK
+        string access_token
+        string refresh_token
+        string id_token
+        timestamp access_token_expires_at
+        timestamp refresh_token_expires_at
+        string scope
+        string password
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    VERIFICATION {
+        string id PK
+        string identifier
+        string value
+        timestamp expires_at
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    DRIVER {
+        string id PK
+        string user_id FK
+        string license_number UK
+        string license_state
+        integer driving_experience_years
+        decimal rating
+        integer total_trips
+        boolean background_check_passed
+        timestamp license_expiry
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    VEHICLE {
+        string id PK
+        string driver_id FK
+        string make
+        string model
+        integer year
+        string color
+        string license_plate
+        integer capacity
+        string vehicle_type "sedan|suv|van|truck"
+        boolean is_active
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    TRIP {
+        string id PK
+        string driver_id FK
+        string vehicle_id FK
+        string start_location_id FK
+        string end_location_id FK
+        timestamp departure_time
+        timestamp estimated_arrival_time
+        decimal price_per_seat
+        integer available_seats
+        integer total_seats
+        string status "scheduled|in_progress|completed|cancelled"
+        string trip_type "one_way|round_trip"
+        text description
+        decimal distance_miles
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    BOOKING {
+        string id PK
+        string trip_id FK
+        string passenger_id FK
+        integer seats_booked
+        decimal total_amount
+        string status "confirmed|cancelled|completed"
+        timestamp booking_time
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    LOCATION {
+        string id PK
+        string name
+        string address
+        string city
+        string state
+        string zip_code
+        decimal latitude
+        decimal longitude
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    REVIEW {
+        string id PK
+        string reviewer_id FK
+        string reviewee_id FK
+        string booking_id FK
+        integer rating "1-5"
+        text comment
+        timestamp created_at
+        timestamp updated_at
+    }
