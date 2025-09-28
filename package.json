@@ -1,0 +1,40 @@
+{
+	"name": "ai-sql",
+	"private": true,
+	"type": "module",
+	"workspaces": [
+		"apps/*",
+		"packages/*"
+	],
+	"scripts": {
+		"knip": "knip-bun",
+		"check": "biome check --write .",
+		"prepare": "husky",
+		"dev": "alchemy dev",
+		"build": "turbo build",
+		"check-types": "turbo check-types",
+		"dev:native": "turbo -F native dev",
+		"dev:web": "turbo -F web dev",
+		"dev:server": "turbo -F server dev",
+		"db:push": "turbo -F server db:push",
+		"db:generate": "turbo -F server db:generate",
+		"deploy": "alchemy deploy",
+		"destroy": "alchemy destroy"
+	},
+	"dependencies": {},
+	"devDependencies": {
+		"@biomejs/biome": "^2.2.4",
+		"alchemy": "^0.67.0",
+		"dotenv": "^17.2.1",
+		"husky": "^9.1.7",
+		"knip": "^5.64.1",
+		"lint-staged": "^16.1.2",
+		"turbo": "^2.5.4"
+	},
+	"lint-staged": {
+		"*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx,json,jsonc}": [
+			"biome check --write ."
+		]
+	},
+	"packageManager": "bun@1.2.22"
+}
