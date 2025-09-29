@@ -1,17 +1,16 @@
+---
+title: Carpool Marketplace Schema
+---
 erDiagram
     USER ||--o{ SESSION : has
     USER ||--o{ ACCOUNT : has
-    USER ||--o{ TRIP_TEMPLATE : "creates (driver)"
-    USER ||--o{ RIDE_RESERVATION : "books (rider)"
-    USER ||--o{ TRIP_SUBSCRIPTION : "subscribes (rider)"
-
-    TRIP_TEMPLATE ||--o{ TRIP_INSTANCE : "spawns"
-    TRIP_TEMPLATE ||--o{ TRIP_SUBSCRIPTION : "has recurring riders"
-
-    TRIP_INSTANCE ||--o{ RIDE_RESERVATION : "contains"
-    TRIP_INSTANCE ||--o{ INSTANCE_ROUTE : "has"
-
-    TRIP_SUBSCRIPTION ||--o{ RIDE_RESERVATION : "generates"
+    USER ||--o{ DRIVER : "has"
+    USER ||--o{ RIDER : "has"
+    DRIVER ||--o{ ROUTE : "creates"
+    DRIVER ||--o{ VEHICLE : "owns"
+    RIDER ||--o{ TRIP : "creates"
+    ROUTE ||--o{ TRIP : "contains"
+    ROUTE ||--o{ MATCH_REQUEST : "has"
 
     USER {
         string id PK
@@ -51,50 +50,67 @@ erDiagram
         timestamp updated_at
     }
     
-    TRIP_TEMPLATE {
-        int template_id PK
-        int driver_id FK
-        time start_time_local
-        text timezone
-        text recurrence_rule
-        int seats_total
+    DRIVER {
+        string id PK
+        string user_id FK
+        string license_number
+        string vehicle_id FK
+        float rating
+        timestamp created_at
+        timestamp updated_at
     }
 
-    TRIP_INSTANCE {
-        int instance_id PK
-        int template_id FK
-        timestamptz start_datetime
-        int seats_total
-        int seats_available
-        text base_polyline
+    VEHICLE {
+        string id PK
+        string driver_id FK
+        string make
+        string model
+        string year
+        string license_plate
+        int available_seats
+        timestamp created_at
+        timestamp updated_at
     }
 
-    RIDE_RESERVATION {
-        int reservation_id PK
-        int instance_id FK
-        int rider_id FK
-        double pickup_lat
-        double pickup_lng
-        double dropoff_lat
-        double dropoff_lng
-        varchar status
+    RIDER {
+        string id PK
+        string user_id FK
+        float rating
+        timestamp created_at
+        timestamp updated_at
     }
 
-    TRIP_SUBSCRIPTION {
-        int subscription_id PK
-        int template_id FK
-        int rider_id FK
-        double pickup_lat
-        double pickup_lng
-        double dropoff_lat
-        double dropoff_lng
-        varchar status
+    ROUTE {
+        string id PK
+        string driver_id FK
+        string polyline
+        decimal price_per_seat
+        string origin
+        string destination
+        datetime departure_time
+        int available_seats
+        timestamp created_at
+        timestamp updated_at
     }
 
-    INSTANCE_ROUTE {
-        int route_id PK
-        int instance_id FK
-        text google_polyline
-        text google_url
-        jsonb stop_order
+    TRIP {
+        string id PK
+        string rider_id FK
+        string route_id FK
+        string polyline
+        string origin
+        string destination
+        datetime departure_time
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    MATCH_REQUEST {
+        string id PK
+        string route_id FK
+        string trip_id FK
+        string initiator_type
+        string status
+        timestamp created_at
+        timestamp updated_at
     }
