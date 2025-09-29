@@ -4,11 +4,13 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"dev": "vite --port=3001",
 		"build": "vite build",
 		"serve": "vite preview",
 		"start": "vite",
-		"check-types": "tsc --noEmit"
+		"check-types": "tsc --noEmit",
+		"dev": "vite dev",
+		"deploy": "alchemy deploy --app web",
+		"destroy": "alchemy destroy --app web"
 	},
 	"dependencies": {
 		"@hookform/resolvers": "^5.1.1",
@@ -33,7 +35,9 @@
 		"@ai-sdk/react": "^2.0.39",
 		"streamdown": "^1.3.0",
 		"better-auth": "^1.3.13",
-		"@polar-sh/better-auth": "^1.1.3"
+		"@polar-sh/better-auth": "^1.1.3",
+		"server": "workspace:*",
+		"alchemy": "^0.69.0"
 	},
 	"devDependencies": {
 		"@tanstack/react-router-devtools": "^1.114.27",
@@ -47,7 +51,6 @@
 		"tailwindcss": "^4.0.15",
 		"vite": "^6.2.2",
 		"@tanstack/react-query-devtools": "^5.85.5",
-		"alchemy": "^0.67.0",
 		"dotenv": "^17.2.1"
 	}
 }

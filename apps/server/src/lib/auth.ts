@@ -1,7 +1,8 @@
 // import { checkout, polar, portal } from "@polar-sh/better-auth";
+
+import { env } from "cloudflare:workers";
 import { type BetterAuthOptions, betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { env } from "cloudflare:workers";
 import { db } from "../db";
 import * as schema from "../db/schema/auth";
 // import { polarClient } from "./payments";

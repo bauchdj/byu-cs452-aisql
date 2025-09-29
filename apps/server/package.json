@@ -8,11 +8,12 @@
 		"compile": "bun build --compile --minify --sourcemap --bytecode ./src/index.ts --outfile server",
 		"db:push": "drizzle-kit push",
 		"db:generate": "drizzle-kit generate",
-		"dev": "alchemy dev",
-		"deploy": "alchemy deploy",
-		"destroy": "alchemy destroy"
+		"dev": "alchemy dev --app server",
+		"deploy": "alchemy deploy --app server",
+		"destroy": "alchemy destroy --app server"
 	},
 	"dependencies": {
+		"alchemy": "^0.69.0",
 		"dotenv": "^17.2.1",
 		"zod": "^4.0.2",
 		"@orpc/server": "^1.9.0",
@@ -32,7 +33,6 @@
 		"tsdown": "^0.15.1",
 		"typescript": "^5.8.2",
 		"drizzle-kit": "^0.31.2",
-		"alchemy": "^0.67.0",
 		"wrangler": "^4.23.0",
 		"@types/node": "^22.13.11",
 		"dotenv": "^17.2.1",
