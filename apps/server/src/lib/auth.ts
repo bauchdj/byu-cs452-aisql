@@ -10,7 +10,6 @@ import * as schema from "../db/schema/auth";
 export const auth = betterAuth<BetterAuthOptions>({
 	database: drizzleAdapter(db, {
 		provider: "sqlite",
-
 		schema: schema,
 	}),
 	trustedOrigins: [env.CORS_ORIGIN],
