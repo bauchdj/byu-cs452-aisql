@@ -1,16 +1,20 @@
 import { env } from "cloudflare:workers";
-import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { OpenAPIHandler } from "@orpc/openapi/fetch";
 import { OpenAPIReferencePlugin } from "@orpc/openapi/plugins";
 import { onError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
 import { ZodToJsonSchemaConverter } from "@orpc/zod/zod4";
-import { convertToModelMessages, streamText } from "ai";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
+import { aiSql } from "./lib/ai";
 import { auth } from "./lib/auth";
 import { createContext } from "./lib/context";
+import {
+	clearDatabase,
+	getDatabaseEntries,
+	populateDatabase,
+} from "./lib/populate-db";
 import { appRouter } from "./routers/index";
 
 const app = new Hono();
@@ -76,15 +80,23 @@ app.use("/*", async (c, next) => {
 app.post("/ai", async (c) => {
 	const body = await c.req.json();
 	const uiMessages = body.messages || [];
-	const google = createGoogleGenerativeAI({
-		apiKey: env.GOOGLE_GENERATIVE_AI_API_KEY,
-	});
-	const result = streamText({
-		model: google("gemini-2.5-flash"),
-		messages: convertToModelMessages(uiMessages),
-	});
+	const response = await aiSql(uiMessages);
+	return response;
+});
 
-	return result.toUIMessageStreamResponse();
+app.get("/populate-db", async (c) => {
+	await populateDatabase();
+	return c.text("Database populated successfully!");
+});
+
+app.get("/clear-db", async (c) => {
+	await clearDatabase();
+	return c.text("Database cleared successfully!");
+});
+
+app.get("/get-db-entries", async (c) => {
+	const entries = await getDatabaseEntries();
+	return c.json(entries);
 });
 
 app.get("/", (c) => {
