@@ -40,6 +40,20 @@ type UIMessage = UserMessage | AssistantMessage;
 
 type UIMessages = UIMessage[];
 
+function splitSql(sql: string) {
+	return sql.split(sqlDelimiter);
+}
+
+function getDatabaseEntriesFromAiSql(sql: string) {
+	const sqlStatements = splitSql(sql);
+	const results = [];
+	for (const sqlStatement of sqlStatements) {
+		const result = db.run(sqlStatement);
+		results.push(result);
+	}
+	return results;
+}
+
 export async function aiSql(uiMessages: UIMessages) {
 	// store question
 	// add schemaPrompt to first message
